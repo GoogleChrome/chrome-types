@@ -66,3 +66,21 @@ test('pending shown for added and removed type', (t) => {
     { since: 'Missing 2 vs 5' }
   );
 });
+
+test('code-wrapped API references stay links in comments', t => {
+  const rc = new RenderOverride({}, new FeatureQuery({}));
+  const id = 'api:bluetoothSocket.CreateInfo.socketId';
+
+  t.is(
+    rc.rewriteComment('Use <code>$(ref:sockets.tcp)</code> with <code>socketId</code>.', id),
+    'Use {@link sockets.tcp} with `socketId`.'
+  );
+  t.is(
+    rc.rewriteComment('<code>$(ref:sockets.tcp TCP sockets)</code>', id),
+    '{@link sockets.tcp TCP sockets}'
+  );
+  t.is(
+    rc.rewriteComment('<code>use $(ref:sockets.tcp)</code>', id),
+    '`use {@link sockets.tcp}`'
+  );
+});

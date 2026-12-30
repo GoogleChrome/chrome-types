@@ -84,6 +84,16 @@ function buildTurndownRunner() {
     codeBlockStyle: 'fenced',
   });
 
+  // Keep standalone API links outside Markdown code spans.
+  turndownService.addRule('code-link', {
+    filter: function (node) {
+      return node.nodeName === 'CODE' && /^\s*\{@link [^{}]+\}\s*$/.test(node.textContent ?? '');
+    },
+    replacement: function (content) {
+      return content;
+    },
+  });
+
   // By default, Turndown just removes `<var>`, but we want it to be a code block.
   turndownService.addRule('keep-var', {
     filter: ['var'],
