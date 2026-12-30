@@ -399,6 +399,12 @@ export class RenderOverride extends EmptyRenderOverride {
       return clone;
     }
 
+    // The IDL declares an empty callback, but Chrome passes ScriptInjection.args to func.
+    if (id === 'api:scripting.ScriptInjection.func' && spec.serializableFunction &&
+        !spec.parameters?.length && !spec.returns) {
+      return { $ref: '(...args: any[]) => void' };
+    }
+
     // Replace callback types to do with Event.
     switch (id) {
       case 'api:events.Event.addListener.callback':
