@@ -1,5 +1,6 @@
 import test from 'ava';
 import { RenderOverride } from '../../tools/override.js';
+import { RenderContext } from '../../tools/lib/render-context.js';
 import { FeatureQuery } from '../../tools/lib/feature-query.js';
 
 test('setPanelBehavior is visible', t => {
@@ -12,6 +13,20 @@ test('setPanelBehavior is visible', t => {
   });
 
   t.assert(rc.isVisible({ nodoc: true }, 'api:sidePanel.setPanelBehavior'));
+});
+
+test('ScriptInjection.func accepts the arguments in ScriptInjection.args', t => {
+  const override = new RenderOverride({}, new FeatureQuery({}), null);
+  const rc = new RenderContext(override);
+  /** @type {import('../../types/chrome.js').TypeSpec} */
+  const func = { type: 'function', optional: true, serializableFunction: true, parameters: [] };
+
+  t.is(rc.renderType(func, 'api:scripting.ScriptInjection.func'), '(...args: any[]) => void');
+  t.is(rc.renderType(func, 'api:other.func'), '() => void');
+  t.is(override.typeOverride({
+    ...func,
+    parameters: [{ name: 'text', type: 'string' }],
+  }, 'api:scripting.ScriptInjection.func'), undefined);
 });
 
 test('version specific API is visible in correct versions', t => {
